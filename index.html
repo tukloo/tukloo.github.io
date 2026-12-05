@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyarah Rupaye</title>
+<meta name="description" content="A browser adventure game about a 90s Indian gully, in two chapters: collect ₹11 from every friend, then bring back the last ball before the storm.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1l12 15-12 15L4 16z' fill='%23e0453a'/%3E%3Cpath d='M16 1l12 15H4z' fill='%23ffc93c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Kalam:wght@400;700&family=Yatra+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE   nostalgic and playful: one gully adventure told in two chapters
+   IDEA    the contents page of a school notebook, pinned under a hand-painted gully signboard at dusk
+   PICTURE a silhouette gully skyline at sunset with a kite on its string; each chapter is a ruled notebook page
+   COLOUR  silhouette ink #120f0d over a marigold dusk, signboard yellow #ffc93c with red #b3261e, marigold buttons
+   TYPE    Yatra One (signboard) + Baloo 2 (text) + Kalam (notebook handwriting)
+   LAYOUT  signboard first, the two chapter pages beside it or below it, skyline along the bottom; a chapter fills the window */
+:root{color-scheme:dark;--mari:#ff9f1c;--mari2:#b85d0b;--cream:#f7ecd9;--ink:#120f0d;--paper:#fbfaf4;--pen:#1f3d8c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#2a2420;color:var(--cream);font:500 17px/1.5 'Baloo 2',system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hide{display:none!important}
+button{font:700 20px/1 'Baloo 2',system-ui,sans-serif;color:#2a1507;background:var(--mari);border:0;border-radius:14px;padding:12px 24px;min-height:50px;cursor:pointer;box-shadow:0 5px 0 var(--mari2)}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--mari2)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+
+<style>
+#menu{position:fixed;inset:0;overflow:auto;background:radial-gradient(ellipse 70% 45% at 72% 74%,rgba(255,226,160,.9),rgba(255,226,160,0) 70%),linear-gradient(#4f5663 0%,#8d7466 42%,#e0a868 70%,#f3cf8f 100%)}
+#sky{position:fixed;left:0;right:0;bottom:0;width:100%;height:44vh;min-height:190px;pointer-events:none}
+.wrap{position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;gap:clamp(18px,3.4vh,34px);padding:clamp(20px,5vh,48px) clamp(16px,5vw,64px) clamp(28px,6vh,60px);max-width:1240px;margin:0 auto}
+</style>
+<main id="menu">
+  <svg id="sky" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="#7b6152" opacity=".75">
+      <rect x="0" y="168" width="96" height="160"/><rect x="88" y="136" width="70" height="190"/><rect x="152" y="182" width="118" height="140"/><rect x="262" y="150" width="84" height="170"/>
+      <rect x="340" y="190" width="120" height="130"/><path d="M470 214q8-70 34-82q26 12 34 82z"/><rect x="503" y="120" width="2" height="14"/><rect x="466" y="212" width="78" height="110"/>
+      <rect x="560" y="160" width="96" height="160"/><rect x="650" y="132" width="64" height="190"/><rect x="710" y="176" width="120" height="146"/><rect x="826" y="148" width="90" height="174"/>
+      <rect x="930" y="96" width="14" height="226"/><circle cx="937" cy="96" r="9"/><rect x="924" y="128" width="26" height="4"/><rect x="960" y="170" width="110" height="152"/>
+      <rect x="1064" y="140" width="80" height="182"/><rect x="1140" y="186" width="120" height="136"/><rect x="1252" y="150" width="96" height="172"/><rect x="1342" y="178" width="98" height="144"/>
+      <rect x="120" y="124" width="16" height="12"/><rect x="300" y="138" width="18" height="12"/><rect x="680" y="120" width="16" height="12"/><rect x="1090" y="128" width="18" height="12"/><rect x="1290" y="138" width="16" height="12"/>
+    </g>
+    <g stroke="#120f0d" stroke-width="2" fill="none">
+      <path d="M0 150q150 22 300 0q160 22 320 0"/><path d="M0 160q150 22 300 0q160 22 320 0"/>
+      <path d="M1100 228l40-120m0 0l40 120"/><path d="M1006 196q-60-70-20-150q34-60 112-48"/>
+    </g>
+    <g fill="#120f0d">
+      <rect x="298" y="136" width="5" height="184"/><rect x="286" y="146" width="30" height="3"/>
+      <path d="M0 236h170v-18h96v22h150v-30h150v38h130v-22h168v14h132v-38h160v34h130v-20h154V320H0z"/>
+      <rect x="40" y="200" width="34" height="26" rx="5"/><rect x="36" y="196" width="42" height="5"/><rect x="200" y="186" width="30" height="24" rx="5"/>
+      <rect x="440" y="176" width="30" height="34" rx="6"/><rect x="618" y="186" width="54" height="30"/><rect x="612" y="182" width="66" height="5"/>
+      <rect x="760" y="190" width="30" height="28" rx="5"/><rect x="1180" y="182" width="34" height="34" rx="6"/><rect x="1318" y="184" width="28" height="30" rx="5"/>
+      <rect x="1238" y="170" width="3" height="40"/><rect x="1224" y="174" width="32" height="3"/><rect x="560" y="154" width="3" height="56"/><rect x="546" y="160" width="32" height="3"/>
+      <g transform="translate(1004 196)"><circle cx="0" cy="-36" r="7"/><rect x="-6" y="-29" width="12" height="20" rx="4"/><path d="M-5-10l-6 20h4l6-14 6 14h4l-6-20z"/><path d="M4-26l6-12 3 2-6 12z"/></g>
+      <g transform="translate(1120 230)"><circle cx="0" cy="-34" r="6.5"/><rect x="-5" y="-28" width="10" height="18" rx="4"/><path d="M-4-11l-5 11h3l5-8 5 8h3l-5-11z"/><path d="M-4-24l-8 6 2 2 8-5z"/></g>
+    </g>
+    <g stroke="#120f0d" stroke-width="1.5"><path d="M860 200q60 12 120 0" fill="none"/><path d="M860 200v20M980 200v20"/></g>
+    <g><rect x="874" y="204" width="16" height="22" fill="#8f3b31"/><rect x="900" y="207" width="16" height="28" fill="#2f5d8a"/><rect x="926" y="207" width="16" height="22" fill="#b8862c"/><rect x="952" y="204" width="16" height="26" fill="#4f7d4a"/></g>
+    <g transform="translate(1098 2) rotate(14)"><path d="M0 0l22 26-22 26-22-26z" fill="#e0453a"/><path d="M0 0l22 26H-22z" fill="#ffc93c"/><path d="M0 52q-6 14 4 24t-2 24" stroke="#120f0d" stroke-width="1.5" fill="none"/><path d="M-4 66l8 4-8 4zM-2 86l8 4-8 4z" fill="#e0453a"/></g>
+  </svg>
+  <div class="wrap">
+
+<style>
+.board{position:relative;background:#ffc93c;color:#1b0f08;padding:16px 30px 14px;border-radius:6px;box-shadow:inset 0 0 0 6px #ffc93c,inset 0 0 0 10px #b3261e,0 16px 0 -8px rgba(0,0,0,.35);transform:rotate(-2deg);max-width:100%}
+.board::before,.board::after{content:"";position:absolute;top:11px;width:9px;height:9px;border-radius:50%;background:#5a4a3a;box-shadow:inset -2px -2px 0 #2b2018}
+.board::before{left:13px}
+.board::after{right:13px}
+.board h1{margin:0;font:400 clamp(44px,8.6vh,80px)/1.08 'Yatra One',serif}
+.board .lat{display:block;font:400 clamp(22px,3.6vh,32px)/1.1 'Yatra One',serif;color:#b3261e}
+.board p{margin:8px 0 0;font:600 clamp(16px,2.4vh,19px)/1.3 'Baloo 2',system-ui,sans-serif;max-width:400px}
+</style>
+    <header class="board"><h1 lang="hi">ग्यारह रुपये</h1><span class="lat">Gyarah Rupaye</span><p>One gully, one summer, two chapters. Play them in order, or jump to either one.</p></header>
+
+<style>
+.pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);width:min(100%,900px)}
+.page{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px 14px;align-content:start;padding:16px 18px 18px 58px;color:var(--pen);border-radius:4px;background-color:var(--paper);background-image:linear-gradient(90deg,transparent 42px,#e2595a 42px,#e2595a 44px,transparent 44px),repeating-linear-gradient(180deg,transparent 0 27px,#a9c4ea 27px 28px);box-shadow:0 14px 30px rgba(0,0,0,.38)}
+.page:nth-child(1){transform:rotate(-1deg)}
+.page:nth-child(2){transform:rotate(.8deg)}
+.page::before{content:"";position:absolute;left:14px;top:22px;bottom:22px;width:16px;background:radial-gradient(circle,#2b2520 0 5px,transparent 6px) 0 0/16px 54px repeat-y}
+.page .num{grid-column:1/-1;font:700 18px/1.2 'Kalam','Comic Sans MS',cursive;color:#b3261e}
+.page h2{margin:0;font:400 30px/1.1 'Yatra One',serif;color:#1a2f6b}
+.page h2 small{display:block;margin-top:2px;font:700 19px/1.2 'Baloo 2',system-ui,sans-serif;color:#1a2f6b}
+.page svg{grid-row:2/4;grid-column:2;width:92px;height:84px;align-self:center}
+.page p{grid-column:1/-1;margin:0;font:400 18px/27px 'Kalam','Comic Sans MS',cursive}
+.page .st{grid-column:1/-1;font:700 16px/1.3 'Kalam','Comic Sans MS',cursive;color:#5a6b8c}
+.page .st.done{color:#2f7a3e}
+.page button{grid-column:1/-1;justify-self:start;margin-top:6px}
+.hint{margin:0;padding:4px 14px;border-radius:999px;background:rgba(14,12,12,.62);font:600 16px/1.4 'Baloo 2',system-ui,sans-serif;color:var(--cream)}
+@media (max-width:640px){.pages{grid-template-columns:minmax(0,1fr)}.page{padding-left:52px}.page:nth-child(n){transform:none}}
+@media (max-height:520px) and (min-width:641px){
+  .wrap{grid-template-columns:minmax(0,.8fr) minmax(0,2fr);align-items:start;column-gap:24px;padding-top:16px}
+  .board{padding:12px 20px 10px}.board h1{font-size:40px}.board .lat{font-size:21px}.board p{font-size:15px}
+  .page{grid-template-columns:minmax(0,1fr) 60px;padding:12px 12px 14px 50px}.page svg{width:60px;height:56px}.page h2{font-size:23px}.page h2 small{font-size:16px}.page p{font-size:15px;line-height:22px}
+  .hint{grid-column:1/-1}
+}
+</style>
+    <section class="pages" aria-label="Chapters">
+      <article class="page">
+        <div class="num">Chapter 1</div>
+        <h2 lang="hi">ग्यारह रुपये<small lang="en">Gyarah Rupaye</small></h2>
+        <svg viewBox="0 0 92 84" fill="none" stroke="#1f3d8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="54" r="20" fill="#ffc93c"/><path d="M22 46h16M22 52h16M30 46c8 0 8 9 0 9h-6l12 10"/><path d="M66 6l16 20-16 20-16-20z" fill="#e0453a"/><path d="M66 46q-8 14 0 22t-4 14"/></svg>
+        <p>Collect ₹11 from every friend before dark, so the whole gang can play the big match.</p>
+        <div class="st" id="st1">Not played yet</div>
+        <button data-go="1">Play chapter 1</button>
+      </article>
+      <article class="page">
+        <div class="num">Chapter 2</div>
+        <h2 lang="hi">आख़िरी गेंद<small lang="en">Aakhri Gend</small></h2>
+        <svg viewBox="0 0 92 84" fill="none" stroke="#1f3d8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 76q30-90 78-10" stroke-dasharray="5 6"/><circle cx="78" cy="56" r="9" fill="#b3261e" stroke="#7a1a14"/><path d="M10 78l18-26" stroke-width="6"/><path d="M27 54l4-6"/></svg>
+        <p>The last ball, a storm on the way, and real physics. You hit the six, so you fetch it.</p>
+        <div class="st" id="st2">Not played yet</div>
+        <button data-go="2">Play chapter 2</button>
+      </article>
+    </section>
+    <p class="hint">Turn the sound on. On a phone, play sideways.</p>
+  </div>
+</main>
+
+<style>
+#frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#07070a}
+</style>
+<iframe id="frame" class="hide" title="Gyarah Rupaye chapter" allow="autoplay; fullscreen"></iframe>
+
+<script>
+{
+  const $ = id => document.getElementById(id), menu = $('menu');
+  let frame = $('frame');
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const DONE = 'gyarah-rupaye-done', SAVES = { 1: ['gyarah-rupaye-1', 1], 2: ['gyarah-rupaye-2', 2] };
+  const txt = v => (v == null ? '' : String(v)).slice(0, 24);
+
+  function status() {
+    const done = store.get(DONE) || {};
+    for (const n of [1, 2]) {
+      const d = done[n], sv = store.get(SAVES[n][0]), saved = !!(sv && sv.v === SAVES[n][1]);
+      let t = 'Not played yet';
+      if (d) t = n === 1 ? 'Done ✓ ' + txt(d.toffees) + ' toffees in ' + txt(d.time) : 'Done ✓ a ' + txt(d.six) + ' six, ' + txt(d.pages) + ' pages';
+      if (saved) t = (d ? 'Done ✓ and playing again: ' : '') + 'saved at a checkpoint';
+      const el = $('st' + n);
+      el.textContent = t; el.classList.toggle('done', !!d);
+    }
+  }
+  function swapFrame(src) {
+    const f = frame.cloneNode(false);
+    f.removeAttribute('src');
+    if (src) { f.src = src; f.classList.remove('hide'); f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) {} }); }
+    else f.classList.add('hide');
+    frame.replaceWith(f); frame = f;
+  }
+  function openChapter(n) { swapFrame('chapter-' + n + '.html#shell'); menu.classList.add('hide'); }
+  function showMenu() {
+    swapFrame(null); menu.classList.remove('hide'); status();
+    const b = document.querySelector('[data-go]'); if (b) b.focus();
+  }
+
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => openChapter(+b.dataset.go)));
+  addEventListener('message', e => {
+    if (!frame || e.source !== frame.contentWindow) return;
+    const m = e.data;
+    if (!m || m.gr !== 1) return;
+    if (m.done === 1 || m.done === 2) { const d = store.get(DONE) || {}; d[m.done] = m.stats || {}; store.set(DONE, d); }
+    if (m.go === 1 || m.go === 2) openChapter(m.go);
+    else if (m.menu) showMenu();
+  });
+  status();
+}
+</script>
+</body>
+</html>
