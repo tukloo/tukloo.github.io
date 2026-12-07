@@ -1,0 +1,15 @@
+/* Appearance is a device preference. It never changes a chapter, collider,
+   score or checkpoint. Previews use the production character renderer. */
+(() => {
+ const KEY='tukloo-character-v1',choices=['female','male'];let current='female',previewFrame=0,lastPreview=0;
+ try{const saved=localStorage.getItem(KEY);if(choices.includes(saved))current=saved;}catch{}
+ function select(id){if(!choices.includes(id))return false;if(id!==current){current=id;try{localStorage.setItem(KEY,id);}catch{}window.dispatchEvent(new CustomEvent('tukloo-character-changed',{detail:{id}}));}sync();return true;}
+ function markup(place,compact=false){return '<fieldset class="character-picker'+(compact?' character-picker--compact':'')+'"><legend>Choose your character</legend><div class="character-options">'+choices.map(id=>'<label class="character-option"><input type="radio" name="character-'+place+'" value="'+id+'" data-character-choice="'+id+'"'+(id===current?' checked':'')+'><span class="character-portrait"><canvas width="300" height="240" data-character-preview="'+id+'" aria-hidden="true"></canvas></span><span class="character-copy"><strong>'+ (id==='female'?'Female Tukloo':'Male Tukloo')+'</strong><small>'+(id==='female'?'Twin ponytails · ivory skirt':'Tousled hair · trail trousers')+'</small></span><span class="character-selected" aria-hidden="true">✓</span></label>').join('')+'</div><p class="character-note">Same adventure. Your choice is saved on this device.</p></fieldset>';}
+ function paint(time=0){if(!Tukloo.art?.person)return;for(const cv of document.querySelectorAll('[data-character-preview]')){if(!cv.getClientRects().length)continue;const c=cv.getContext('2d');c.clearRect(0,0,300,240);const gr=c.createRadialGradient(150,133,8,150,133,160);gr.addColorStop(0,'#2d505b');gr.addColorStop(1,'#0b1b24');c.fillStyle=gr;c.fillRect(0,0,300,240);c.fillStyle='#09151b99';c.beginPath();c.ellipse(150,215,53,9,0,0,Math.PI*2);c.fill();Tukloo.art.person(c,142,213,3.6,0,1,true,false,{character:cv.dataset.characterPreview,preview:true,time});}}
+ function animate(t){if(!document.hidden&&t-lastPreview>80){lastPreview=t;paint(matchMedia('(prefers-reduced-motion: reduce)').matches?0:t/1000);}previewFrame=requestAnimationFrame(animate);}
+ function sync(){for(const input of document.querySelectorAll('[data-character-choice]'))input.checked=input.value===current;paint();if(!previewFrame)previewFrame=requestAnimationFrame(animate);}
+ document.addEventListener('click',e=>{const card=e.target.closest('.character-option');if(card){const input=card.querySelector('[data-character-choice]');if(input)select(input.value);}});
+ document.addEventListener('change',e=>{if(e.target.matches('[data-character-choice]'))select(e.target.value);});
+ addEventListener('storage',e=>{if(e.key===KEY&&choices.includes(e.newValue)&&e.newValue!==current){current=e.newValue;window.dispatchEvent(new CustomEvent('tukloo-character-changed',{detail:{id:current}}));sync();}});
+ Tukloo.character={KEY,choices,select,markup,sync,paint,get current(){return current;},get relation(){return current==='male'?'a brother and sister':'two sisters';}};
+})();

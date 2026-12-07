@@ -1,11 +1,11 @@
 (() => {
   const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),over=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-  const keys={left:false,right:false,jump:false,interact:false,echo:false,lantern:false,journal:false};let jumpBuffer=0,interactEdge=false;
+  const keys={left:false,right:false,jump:false,interact:false,echo:false,lantern:false,journal:false,bat:false,shoot:false,style:false};let jumpBuffer=0,interactEdge=false;const sources=new Map();let renderScale=2;
   let g=null,raf=0,last=0,acc=0,active=false,paused=false,saveClock=0,hudClock=0;
   const cv=$('game'),ctx=cv.getContext('2d');cv.width=1920;cv.height=1080;
   const rect=(x,y,w,h,kind='stone')=>({x,y,w,h,kind});
   function world(id){
-    if(id===1||id===2)return Tukloo.advanced.build(id);
+    if(id>=1&&id<=10)return Tukloo.advanced.build(id);
     const w={solids:[],boxes:[],switches:[],bridges:[],rafts:[],lifts:[],hazards:[],orbits:[],memories:[],cps:[{x:100,y:440},{x:1320,y:440},{x:2260,y:440}],exit:{x:2970,y:310},flags:{},water:[]};
     const ground=(x,width,y=440)=>w.solids.push(rect(x,y,width,600-y));
     const box=(x,y=400,kind='crate',width=40)=>w.boxes.push({...rect(x,y,width,40,kind),vx:0,vy:0,mass:kind==='cart'?4:2,on:true});
@@ -36,9 +36,9 @@
   function snapshot(){return {version:2,layout:g.w.layout||null,cp:g.cp,flags:{...g.w.flags},boxes:g.w.boxes.map(b=>({x:b.x,y:b.y})),seconds:g.seconds,deaths:g.deaths,collected:[...g.collected],runId:g.runId};}
   function save(){if(g&&active&&!g.finished){Tukloo.progress.save(g.id,snapshot());saveClock=0;}}
   function score(){return Tukloo.progress.score({seconds:g.seconds,deaths:g.deaths,memories:g.collected.length});}
-  function caption(text,time=4){$('story-caption').textContent=text;$('story-caption').classList.remove('hidden');g.captionTime=time;}
+  function caption(text,time=4,kind='event'){Tukloo.presentation.caption(g,text,time,kind);}
   function objective(){const {id,p,w}=g;let stage=0;
-    if(w.layout){g.stage=Tukloo.advanced.stage(g);$('game-objective').textContent=g.chapter.objectives[g.stage];return;}
+    if(Tukloo.mastery?.pending(g)){$('game-objective').textContent=Tukloo.mastery.details(g).text;return;}if(w.layout){g.stage=Tukloo.advanced.stage(g);$('game-objective').textContent=g.chapter.objectives[g.stage];return;}
     if([1,4,9,10].includes(id)){stage=p.x>2100?2:p.x>1200?1:0;if(id===10)stage=p.x>2110?2:p.x>1140?1:0;}
     if(id===2)stage=p.x>1740?2:p.x>650?1:0;
     if(id===3)stage=p.x>2040?2:w.flags.barrier?1:0;
@@ -54,18 +54,18 @@
     for(const s of [...solids,...boxes]){if(s===body||!over(body,s)||(['lift','raft','orbit'].includes(s.kind)&&dy<0))continue;if(dy>=0&&before<=s.y+Math.max(5,Math.abs(dy)+1)){body.y=s.y-body.h;body.vy=0;body.on=true;body.ground=s;}else if(dy<0){body.y=s.y+s.h;body.vy=0;}}
   }
   function solidList(){const w=g.w;return [...w.solids,...w.bridges.filter(b=>w.flags[b.flag]),...(w.barrier&&!w.flags.barrier?[w.barrier]:[]),...w.rafts,...w.lifts,...w.orbits.filter(o=>!o.flag||w.flags[o.flag]),...(w.layout?Tukloo.advanced.solids(g):[])];}
-  function die(){g.deaths++;g.deathFade=1;Tukloo.audio?.effect('fall');const point=g.w.cps[g.cp];g.p.x=point.x;g.p.y=point.y-42;g.p.vx=g.p.vy=0;g.p.on=false;g.p.ground=null;jumpBuffer=0;
+  function die(reason){g.deaths++;g.deathFade=1;Tukloo.audio?.effect('fall');const point=g.w.cps[g.cp];g.p.x=point.x;g.p.y=point.y-42;g.p.vx=g.p.vy=0;g.p.on=false;g.p.ground=null;jumpBuffer=0;
     // Rafts return to their boarding edge so a missed jump never strands the player.
     for(const r of g.w.rafts){r.x=r.start;r.vx=r.vy=0;r.y=g.w.flags[r.flag]?424:525;}
     for(const l of g.w.lifts){l.phase=0;l.y=l.base;}
     if(g.w.layout)Tukloo.advanced.reset(g);
-    save();caption('A little darkness. Then another try.',2);
+    save();Tukloo.presentation.init(g);caption(g.w.stars?Tukloo.stars.deathText(reason):g.w.riders?Tukloo.riders.deathText(reason):g.w.works?Tukloo.works.deathText(reason):g.w.giant?Tukloo.giant.deathText(reason):g.w.marsh?Tukloo.marsh.deathText(reason):g.w.factory?Tukloo.factory.deathText(reason):'A little darkness. Then another try.',3,'retry');
   }
   function update(dt){
     if(!g||paused||!active)return;const {p,w,id}=g;g.t+=dt;g.seconds+=dt;saveClock+=dt;hudClock+=dt;g.deathFade=Math.max(0,g.deathFade-dt*1.8);
-    if(g.captionTime>0){g.captionTime-=dt;if(g.captionTime<=0)$('story-caption').classList.add('hidden');}
+    Tukloo.presentation.tickStory(g,dt);
     const oldGround=p.ground;
-    const grabbingIntent=keys.interact&&w.boxes.some(b=>Math.abs(p.x+p.w/2-b.x-b.w/2)<b.w/2+35&&Math.abs(p.y+p.h-b.y-b.h)<18);
+    const grabbingIntent=keys.interact&&(keys.left||keys.right)&&w.boxes.some(b=>Math.abs(p.x+p.w/2-b.x-b.w/2)<b.w/2+35&&Math.abs(p.y+p.h-b.y-b.h)<18);
     const advancedPrompt=w.layout?Tukloo.advanced.before(g,dt,keys,interactEdge&&!grabbingIntent,caption):'';
     for(const raft of w.rafts){const ox=raft.x,oy=raft.y,target=w.flags[raft.flag]?424:525;
       // Upward buoyancy and drag form a damped spring about the waterline.
@@ -74,17 +74,17 @@
     }
     for(const l of w.lifts){const oy=l.y;l.phase+=w.flags[l.flag]?dt:0;const cycle=(1-Math.cos(l.phase*1.1))*.5;l.y=w.flags[l.flag]?l.base-(l.base-l.top)*cycle:l.base;l.dy=l.y-oy;}
     for(const o of w.orbits){if(o.flag&&!w.flags[o.flag]){o.dx=o.dy=0;continue;}const ox=o.x,oy=o.y;o.x=o.cx+Math.cos(g.t*.65+o.phase)*45;o.y=o.cy+Math.sin(g.t*.65+o.phase)*43;o.dx=o.x-ox;o.dy=o.y-oy;}
-    if(oldGround&&(oldGround.dx||oldGround.dy)){p.x+=oldGround.dx||0;p.y+=oldGround.dy||0;}
+    const support=(w.giant||w.works||w.stars)&&oldGround?.ground?oldGround.ground:oldGround;if(support&&(support.dx||support.dy)){p.x+=support.dx||0;p.y+=support.dy||0;}
     const solids=solidList(),ix=Number(keys.right)-Number(keys.left),ice=p.ground?.kind==='ice';
     let nearby=null,prompt=advancedPrompt;
     const grabTarget=w.boxes.filter(b=>Math.abs(p.x+p.w/2-b.x-b.w/2)<b.w/2+35&&Math.abs(p.y+p.h-b.y-b.h)<18).sort((a,b)=>Math.abs(p.x+p.w/2-a.x-a.w/2)-Math.abs(p.x+p.w/2-b.x-b.w/2))[0];
-    for(const b of w.boxes){const inRange=b===grabTarget;
-      if(inRange){nearby=b;prompt=b.kind==='cart'?'Hold E + move · build the cart’s momentum':b.kind==='copper'?'Hold E + move · connect the copper contacts':'Hold E + move · push or pull the weight';}
-      const pushing=inRange&&keys.interact&&ix;
+    for(const b of w.boxes){if((w.works||w.riders)&&b.held){b.vx=b.vy=0;continue;}if((w.marsh||w.giant||w.stars||w.works&&b.ground?.kind!=='belt')&&b.ground){b.x+=b.ground.dx||0;b.y+=b.ground.dy||0;}if((w.factory||w.works)&&b.ground?.kind==='belt')b.x+=b.ground.dx||0;const inRange=b===grabTarget;
+      if(inRange){nearby=b;if(!advancedPrompt||keys.interact&&ix)prompt=b.kind==='cart'?'Hold E + move · build the cart’s momentum':b.kind==='copper'?'Hold E + move · connect the copper contacts':'Hold E + move · push or pull the weight';}
+      const pushing=inRange&&keys.interact&&ix&&!(w.shore&&!w.finale&&b.kind==='copper'&&w.flags.power);
       if(pushing){b.vx+=ix*(b.kind==='cart'?240:550)*dt;b.vx=clamp(b.vx,-(b.kind==='cart'?215:95),b.kind==='cart'?215:95);}
       else b.vx*=Math.exp(-(b.kind==='cart'?1.15:9)*dt);
       if(w.barrier&&!w.flags.barrier&&b.kind==='cart'&&b.x+b.w+b.vx*dt>=w.barrier.x){if(b.vx>125){w.flags.barrier=true;caption('Even something heavy can learn to move.');Tukloo.audio?.effect('solve');save();}else b.vx=-10;}
-      b.vy+=1100*dt;if(w.layout&&b.mass<=1){const water=w.water.find(v=>b.x+b.w>v.x&&b.x<v.x+v.w&&b.y+b.h>v.y);if(water){b.vy-=1100*dt;b.vy+=((water.y-b.h*.65)-b.y)*30*dt;b.vy*=Math.exp(-5*dt);}}collide(b,b.vx*dt,b.vy*dt,solids,w.boxes.filter(o=>o!==b));if(b.y>580){b.x=b.x0??(b.kind==='cart'?430:480);b.y=b.y0??400;b.vx=b.vy=0;}
+      b.vy+=(w.stars?Tukloo.stars.gravity(g):1100)*dt;if(w.layout&&b.mass<=1){const water=w.water.find(v=>b.x+b.w>v.x&&b.x<v.x+v.w&&b.y+b.h>v.y);if(water){b.vy-=1100*dt;b.vy+=((water.y-b.h*.65)-b.y)*30*dt;b.vy*=Math.exp(-5*dt);}}collide(b,b.vx*dt,b.vy*dt,solids,w.boxes.filter(o=>o!==b));if(b.y>580){b.x=b.x0??(b.kind==='cart'?430:480);b.y=b.y0??400;b.vx=b.vy=0;}
       if(pushing)p.vx=b.vx+(((ix>0&&p.x<b.x)||(ix<0&&p.x>b.x))?ix*10:0);
     }
     if(w.plate){const plate=w.plate;const pressed=id===5?(g.torque=Math.max(0,w.boxes[0].x+w.boxes[0].w/2-460)*w.boxes[0].mass*9.81)>=6000:w.boxes.some(b=>Math.abs(b.x+b.w/2-plate.x-plate.w/2)<plate.w/2&&Math.abs(b.y+b.h-plate.y)<5);if(pressed&&!w.flags[plate.flag]){w.flags[plate.flag]=true;caption(id===5?'Distance turns a small weight into a big idea.':'The weight settles. A way opens.');Tukloo.audio?.effect('solve');save();}}
@@ -100,31 +100,32 @@
     }}
     if(w.wind){const sheltered=p.ground?.kind==='lift'||w.shelters?.some(s=>p.x>s.x&&p.x<s.x+85);g.wind=sheltered?0:(Math.sin(g.t*.9)+.65)*230;if(!sheltered&&g.wind>120)prompt=prompt||'A strong gust · wait in the shelter';}else g.wind=0;
     // Ground acceleration, friction, air control, buffered jumps and coyote time.
-    const pushing=nearby&&keys.interact&&ix;const maxSpeed=ice?245:205;
-    if(!pushing){if(ix)p.vx+=ix*(p.on?(ice?340:1400):650)*dt;else p.vx*=Math.exp(-(p.on?(ice?.65:13):.8)*dt);}
-    p.vx=clamp(p.vx-(g.wind||0)*dt,-maxSpeed,maxSpeed);if(ix)p.face=ix;
+    const pushing=nearby&&keys.interact&&ix;const ride=w.riders?Tukloo.riders.movement(g,keys):null;const maxSpeed=ride?.speed??(w.mill&&w.flags.lanternOff?110:w.expedition&&w.flags.lanternOff?170:ice?245:205);
+    if(!pushing){if(ix)p.vx+=ix*(p.on?(ride?.accel??(ice?340:1400)):(ride?.air??650))*dt;else p.vx*=Math.exp(-(p.on?(ride?.friction??(ice?.65:13)):.8)*dt);}
+    if(ride?.wind)p.vx+=ride.wind*dt;if(ride&&keys.lantern&&w.mode!=='foot')p.vx*=Math.exp(-ride.friction*dt);p.vx=clamp(p.vx-(g.wind||0)*dt,-maxSpeed,maxSpeed);if(ix)p.face=ix;
     if(p.on)p.coyote=.11;else p.coyote=Math.max(0,p.coyote-dt);
-    if(jumpBuffer>0){jumpBuffer-=dt;if(p.coyote>0){p.vy=id===8&&w.flags.gravity?-390:-435;p.coyote=0;p.on=false;p.ground=null;jumpBuffer=0;Tukloo.audio?.effect('jump');}}
-    const gravity=id===8&&w.flags.gravity?490:1150;p.vy=Math.min(650,p.vy+gravity*dt);
-    collide(p,p.vx*dt,p.vy*dt,solidList(),w.boxes);p.x=clamp(p.x,0,(w.length||3080)-20);if(p.on&&Math.abs(p.vx)>15){p.phase+=dt*Math.abs(p.vx)*.065;const step=Math.floor(p.phase/Math.PI);if(step!==g.step){g.step=step;Tukloo.audio?.effect('step');}}else p.phase*=.9;
+    if(jumpBuffer>0){jumpBuffer-=dt;if(p.coyote>0&&(!ride||ride.jump)){p.vy=ride?ride.jump:w.stars?Tukloo.stars.jump(g):id===8&&w.flags.gravity?-390:-435;p.coyote=0;p.on=false;p.ground=null;jumpBuffer=0;Tukloo.audio?.effect('jump');}}
+    const gravity=w.stars?Tukloo.stars.gravity(g):id===8&&w.flags.gravity?490:1150;p.vy=Math.min(650,p.vy+gravity*dt);
+    if(w.stars)w.impactVy=p.vy;collide(p,p.vx*dt,p.vy*dt,solidList(),w.boxes);p.x=clamp(p.x,0,(w.length||3080)-20);if(p.on&&Math.abs(p.vx)>15){p.phase+=dt*Math.abs(p.vx)*.065;const step=Math.floor(p.phase/Math.PI);if(step!==g.step){g.step=step;if((!w.mill||!w.flags.lanternOff)&&(!w.riders||w.mode==='foot'))Tukloo.audio?.effect('step');}}else p.phase*=.9;
     for(const h of w.hazards){const a=Math.sin(g.t*(h.speed||1.55)+h.phase)*.82;h.bx=h.x+Math.sin(a)*h.length;h.by=h.y+Math.cos(a)*h.length;const x=clamp(h.bx,p.x,p.x+p.w),y=clamp(h.by,p.y,p.y+p.h);if(Math.hypot(h.bx-x,h.by-y)<23){die();return;}}
-    if(w.layout&&Tukloo.advanced.after(g,dt)){die();return;}
+    if(w.layout){const reason=Tukloo.advanced.after(g,dt);if(reason){die(reason);return;}}
+    Tukloo.presentation.update(g,dt,keys);
     if(p.y>570||(!w.layout&&id===2&&w.water.some(v=>p.x+p.w>v.x&&p.x<v.x+v.w)&&p.y+p.h>488)){die();return;}
-    for(let i=1;i<w.cps.length;i++){if(i>g.cp&&p.x>=w.cps[i].x&&p.on){g.cp=i;save();$('checkpoint-label').textContent='CHECKPOINT '+(i+1)+' · SAVED';caption('A quiet place to remember.',2);Tukloo.audio?.effect('save');}}
-    for(const m of w.memories){if(!g.collected.includes(m.id)&&Math.hypot(p.x+10-m.x,p.y+20-m.y)<38){g.collected.push(m.id);caption(g.chapter.memories[m.id],5);Tukloo.audio?.effect('memory');save();}}
-    if(id!==10&&p.x>w.exit.x&&Math.abs(p.y+p.h-w.exit.y)<55){finish();return;}
-    const pr=$('game-prompt');pr.textContent=prompt;pr.classList.toggle('hidden',!prompt);interactEdge=false;
-    g.cam+=((clamp(p.x-320,0,(w.length||3080)-960))-g.cam)*(1-Math.exp(-4*dt));
-    if(hudClock>.12){hudClock=0;objective();$('game-score').textContent=score().toLocaleString();$('game-memories').textContent='✧ '+g.collected.length+' / 3';}
+    for(let i=1;i<w.cps.length;i++){if(i>g.cp&&(w.expedition?Tukloo.storm.checkpointAllowed(g,i):w.giant?Tukloo.giant.checkpointAllowed(g,i):p.x>=w.cps[i].x)&&p.on){g.cp=i;save();$('checkpoint-label').textContent='CHECKPOINT '+(i+1)+' · SAVED';caption('A quiet place to remember.',2,'checkpoint');Tukloo.audio?.effect('save');}}
+    for(const m of w.memories){if(!g.collected.includes(m.id)&&Math.hypot(p.x+10-m.x,p.y+20-m.y)<38){g.collected.push(m.id);caption(g.chapter.memories[m.id],5,'memory');Tukloo.audio?.effect('memory');save();}}
+    if((id!==10||w.shore)&&(!w.shore||Tukloo.shore.canExit(g))&&Tukloo.mastery.canExit(g)&&(!w.stars||w.flags.constellation)&&p.x>w.exit.x&&(!w.giant||w.flags.heartwood&&p.x<w.exit.x+85)&&Math.abs(p.y+p.h-w.exit.y)<55){finish();return;}
+    const pr=$('game-prompt');if(pr.textContent!==prompt)pr.textContent=prompt;pr.classList.toggle('hidden',!prompt);interactEdge=false;
+    g.cam+=((clamp(p.x-320,0,(w.length||3080)-560))-g.cam)*(1-Math.exp(-4*dt));
+    if(hudClock>.12){hudClock=0;objective();Tukloo.presentation.hud(g);$('game-score').textContent=score().toLocaleString();$('game-memories').textContent='✧ '+g.collected.length+' / 3';}
     if(saveClock>8)save();
   }
   function draw(){
-    if(!g)return;const {w,p,chapter}=g,c=ctx;ctx.setTransform(2,0,0,2,0,0);c.clearRect(0,0,960,540);
-    Tukloo.art.background(c,960,540,chapter.biome,g.t,g.cam,false);c.save();c.translate(-g.cam,0);
+    if(!g)return;const {w,p,chapter}=g,c=ctx;ctx.setTransform(renderScale,0,0,renderScale,0,0);c.clearRect(0,0,960,540);
+    Tukloo.art.background(c,960,540,chapter.biome,g.t,g.cam,false);c.save();c.translate(-g.cam,w.stars?Tukloo.starsScenery.viewOffset(g):0);
     // Crumbling masonry, roots, moss and exposed rock strata.
     function platform(s){if(w.layout&&Tukloo.painted){Tukloo.painted.platform(c,s,g);return;}if(s.x+s.w<g.cam-20||s.x>g.cam+980)return;const isIce=s.kind==='ice',wood=['wood','raft','lift'].includes(s.kind);c.fillStyle=isIce?'#8cb5b5':s.kind==='glass'?'#87b4a575':wood?'#263c2c':'#11271f';c.fillRect(s.x,s.y,s.w,s.h);c.fillStyle=isIce?'#d4e5d6a0':'#829b6755';c.fillRect(s.x,s.y,s.w,2);if(wood){c.strokeStyle='#9b9f6c44';c.lineWidth=1;for(let x=s.x+8;x<s.x+s.w;x+=20){c.beginPath();c.moveTo(x,s.y+1);c.lineTo(x,s.y+s.h);c.stroke();}}else if(s.h>30){const r=Tukloo.art.rng(Math.floor(s.x)+71);for(let i=0;i<Math.min(s.w/5,70);i++){let x=s.x+r()*s.w,y=s.y+8+r()*70;c.fillStyle=i%2?'#6b82501c':'#050e1255';c.fillRect(x,y,10+r()*40,1+r()*5);}for(let i=0;i<s.w;i+=12){c.strokeStyle='#667e4755';c.beginPath();c.moveTo(s.x+i,s.y);c.lineTo(s.x+i-4,s.y-3-r()*7);c.stroke();}}}
     for(const s of w.solids)platform(s);
-    for(const b of w.bridges){if(w.flags[b.flag]){platform(b);if(g.id===5&&b.flag==='torque'){c.strokeStyle='#a8986666';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+b.w/2,b.y+55);c.lineTo(b.x+b.w,b.y);c.stroke();}}else if(g.id===5&&b.flag==='torque'){c.save();c.translate(b.x,b.y);c.rotate(-.58*(1-clamp((g.torque||0)/6000,0,1)));c.fillStyle='#435037';c.fillRect(0,0,b.w,b.h);c.fillStyle='#96a56c';c.fillRect(0,0,b.w,2);c.restore();}else {c.strokeStyle='#adba8135';c.setLineDash([3,10]);c.strokeRect(b.x,b.y,b.w,b.h);c.setLineDash([]);}}
+    for(const b of w.bridges){if(w.flags[b.flag]){platform(b);if(g.id===5&&b.flag==='torque'){c.strokeStyle='#a8986666';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+b.w/2,b.y+55);c.lineTo(b.x+b.w,b.y);c.stroke();}}else if(g.id===5&&b.flag==='torque'){c.save();c.translate(b.x,b.y);c.rotate(-.58*(1-clamp((g.torque||0)/6000,0,1)));c.fillStyle='#435037';c.fillRect(0,0,b.w,b.h);c.fillStyle='#96a56c';c.fillRect(0,0,b.w,2);c.restore();}else if(!w.marsh&&!w.giant&&!w.riders&&!w.stars){c.strokeStyle='#adba8135';c.setLineDash([3,10]);c.strokeRect(b.x,b.y,b.w,b.h);c.setLineDash([]);}}
     for(const water of w.water){const y=w.layout?water.y:(w.flags[water.flag]?452:518),grad=c.createLinearGradient(0,y,0,540);grad.addColorStop(0,'#8ebcbb50');grad.addColorStop(1,'#12323e');c.fillStyle=grad;c.fillRect(water.x,y,water.w,540-y);c.strokeStyle='#bcd8cc60';c.beginPath();for(let x=water.x;x<water.x+water.w;x+=8)c.lineTo(x,y+Math.sin(x*.05+g.t)*2);c.stroke();}
     for(const b of [...w.rafts,...w.lifts,...w.orbits.filter(o=>!o.flag||w.flags[o.flag])]){platform(b);if(b.kind==='lift'){c.strokeStyle='#b0aa7555';c.lineWidth=1;for(const x of [b.x+5,b.x+b.w-5]){c.beginPath();c.moveTo(x,b.y);c.lineTo(x,70);c.stroke();}}if(b.kind==='orbit'){Tukloo.art.glow(c,b.x+b.w/2,b.y,65,'rgba(143,178,220,');c.strokeStyle='#acc5cf88';c.strokeRect(b.x,b.y,b.w,b.h);}}
     if(w.plate){c.fillStyle=w.flags[w.plate.flag]?'#e1ce8d':'#9c945e';c.fillRect(w.plate.x,w.plate.y-3,w.plate.w,5);if(w.flags[w.plate.flag])Tukloo.art.glow(c,w.plate.x+25,w.plate.y,70);}
@@ -140,12 +141,12 @@
     for(const h of w.hazards){if(h.bx==null)continue;c.strokeStyle='#a1a086';c.lineWidth=2;c.beginPath();c.moveTo(h.x,h.y);c.lineTo(h.bx,h.by);c.stroke();c.fillStyle='#23372b';c.beginPath();c.arc(h.bx,h.by,27,0,Math.PI*2);c.fill();c.strokeStyle='#b1ab7d';c.stroke();c.beginPath();c.arc(h.bx,h.by,17,0,Math.PI*2);c.stroke();}
     for(const s of w.shelters||[]){c.fillStyle='#142b22';c.fillRect(s.x,s.y-95,14,95);Tukloo.art.path(c,[[s.x-9,s.y-95],[s.x+65,s.y-105],[s.x+70,s.y-94],[s.x-9,s.y-85]],'#20392b');c.fillStyle='#a39670';c.fillRect(s.x+12,s.y-85,23+Math.sin(g.t*5)*6,5);}
     if(w.wind){c.strokeStyle='#d5dfc622';c.lineWidth=1;for(let i=0;i<22;i++){const x=g.cam+((i*97-g.t*(80+(g.wind||0)) )%1000+1000)%1000,y=170+i*13;c.beginPath();c.moveTo(x,y);c.lineTo(x-25,y+1);c.stroke();}}
-    if(g.id===8){c.strokeStyle='#bfd1df12';for(let i=0;i<3;i++){c.beginPath();c.ellipse(1800,280,500+i*60,60+i*25,0,0,Math.PI*2);c.stroke();}}
+    if(g.id===8&&!w.stars){c.strokeStyle='#bfd1df12';for(let i=0;i<3;i++){c.beginPath();c.ellipse(1800,280,500+i*60,60+i*25,0,0,Math.PI*2);c.stroke();}}
     for(const m of w.memories){if(g.collected.includes(m.id))continue;const y=m.y+Math.sin(g.t*2+m.id)*4;Tukloo.art.glow(c,m.x,y,45);c.save();c.translate(m.x,y);c.rotate(Math.PI/4);c.fillStyle='#ead19a';c.fillRect(-3,-3,6,6);c.strokeStyle='#ead19a55';c.strokeRect(-6,-6,12,12);c.restore();}
-    for(let i=0;i<w.cps.length;i++){const cp=w.cps[i];c.fillStyle='#2e4430';c.fillRect(cp.x-4,cp.y-25,8,25);if(i<=g.cp){Tukloo.art.glow(c,cp.x,cp.y-28,45);c.fillStyle='#e9ca87';c.fillRect(cp.x-2,cp.y-30,4,7);}}
+    for(let i=0;i<w.cps.length;i++){const cp=w.cps[i];if(w.riders||w.stars){c.fillStyle=i<=g.cp?'#d9c394':'#55727a';c.fillRect(cp.x-7,cp.y-2,14,2);if(i<=g.cp)Tukloo.art.glow(c,cp.x,cp.y-2,20);continue;}c.fillStyle='#2e4430';c.fillRect(cp.x-4,cp.y-25,8,25);if(i<=g.cp){Tukloo.art.glow(c,cp.x,cp.y-28,45);c.fillStyle='#e9ca87';c.fillRect(cp.x-2,cp.y-30,4,7);}}
     if(g.id!==10){const e=w.exit;Tukloo.art.glow(c,e.x+20,e.y-35,100);c.strokeStyle='#b8b58b88';c.lineWidth=3;c.beginPath();c.moveTo(e.x-10,e.y);c.lineTo(e.x-10,e.y-75);c.quadraticCurveTo(e.x+18,e.y-100,e.x+45,e.y-75);c.lineTo(e.x+45,e.y);c.stroke();c.fillStyle='#bda37a';c.fillRect(e.x+38,e.y-65,6,36);}
-    if(w.layout)Tukloo.advanced.draw(c,g);
-    Tukloo.art.person(c,p.x+p.w/2,p.y+p.h,1,p.phase,p.face,!w.director||!w.flags.lanternOff);c.restore();
+    if(w.layout)Tukloo.readability.labels(c,()=>Tukloo.advanced.draw(c,g));Tukloo.readability.edges(c,g);
+    Tukloo.presentation.draw(c,g);c.save();c.translate(p.x+p.w/2,p.y+p.h);const squash=g.visual?.squash||0;c.scale(1+squash*.09,1-squash*.11);if(!w.riders||w.mode==='foot')Tukloo.art.person(c,0,0,1,p.phase,p.face,!(w.director||w.mill||w.expedition)||!w.flags.lanternOff);c.restore();if(w.factory)Tukloo.factory.drawPlayer(c,g);if(w.riders)Tukloo.ridersScenery.drawPlayer(c,g);if(w.marsh)Tukloo.marshScenery.drawLantern(c,g);c.restore();
     // Soft edge vignette and a low-cost film texture.
     const vignette=c.createRadialGradient(480,300,210,480,270,620);vignette.addColorStop(0,'#030b0c00');vignette.addColorStop(1,'#020b0cbb');c.fillStyle=vignette;c.fillRect(0,0,960,540);
     c.fillStyle='#bdd5c303';for(let y=0;y<540;y+=3)c.fillRect(0,y,960,1);
@@ -156,18 +157,20 @@
     // Show the ending immediately; cloud submission may finish in the background.
     const resultPromise=Tukloo.progress.finish(id,stats,runId);Tukloo.ui.ending(g.chapter,stats,Tukloo.progress.score(stats),resultPromise);
   }
-  function release(){Object.keys(keys).forEach(k=>keys[k]=false);jumpBuffer=0;interactEdge=false;document.querySelectorAll('[data-control]').forEach(b=>b.classList.remove('pressed'));}
-  function control(k,on){if(['echo','lantern','journal'].includes(k)&&on&&!keys[k]&&g?.w.director)Tukloo.woods.action(g,k,caption);if(k==='jump'&&on&&!keys.jump)jumpBuffer=.14;if(k==='interact'&&on&&!keys.interact)interactEdge=true;keys[k]=on;}
-  const map={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',KeyE:'interact',KeyQ:'echo',KeyL:'lantern',KeyJ:'journal'};
-  addEventListener('keydown',e=>{if(!active)return;if(e.code==='Escape'){e.preventDefault();if(!paused)Tukloo.ui.pause();else if($('modal').open&&['pause','journal','hint'].includes($('modal').dataset.kind))Tukloo.ui.resume();return;}if(e.code==='KeyM'){Tukloo.audio?.toggle();return;}if(paused)return;if(e.code==='KeyH'){e.preventDefault();Tukloo.ui.openHint();return;}if(map[e.code]){e.preventDefault();control(map[e.code],true);}});
-  addEventListener('keyup',e=>{if(map[e.code])control(map[e.code],false);});addEventListener('blur',()=>{release();if(active&&!paused)Tukloo.ui.pause();});
+  function release(){sources.clear();Object.keys(keys).forEach(k=>keys[k]=false);jumpBuffer=0;interactEdge=false;document.querySelectorAll('[data-control]').forEach(b=>b.classList.remove('pressed'));}
+  function control(k,on){if(g?.w.shore&&on&&!keys[k]&&['lantern','echo','bat'].includes(k))Tukloo.shore.action(g,k);if(g?.w.stars&&on&&!keys[k]&&['lantern','echo','bat'].includes(k))Tukloo.stars.action(g,k);if(g?.w.riders&&on&&!keys[k]&&['bat','shoot','style'].includes(k))Tukloo.riders.action(g,k);if(g?.w.works&&on&&!keys[k]&&k==='lantern')Tukloo.works.action(g);if(g?.w.giant&&on&&!keys[k]&&(k==='lantern'||k==='bat'))Tukloo.giant.action(g,k==='lantern'?'song':'nim');if(k==='lantern'&&on&&!keys[k]&&g?.w.marsh)Tukloo.marsh.action(g);if(g?.w.factory&&on&&!keys[k]&&['bat','shoot','style'].includes(k))Tukloo.factory.action(g,k);if(k==='lantern'&&on&&!keys[k]&&g?.w.mill)Tukloo.mill.action(g,k,caption);if(['echo','lantern','journal'].includes(k)&&on&&!keys[k]&&g?.w.director)Tukloo.woods.action(g,k,caption);if(k==='jump'&&on&&!keys.jump)jumpBuffer=.14;if(k==='interact'&&on&&!keys.interact)interactEdge=true;keys[k]=on;}
+  const map={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',KeyE:'interact',KeyQ:'echo',KeyL:'lantern',KeyJ:'journal',KeyF:'bat',KeyX:'shoot',KeyV:'style'};
+  addEventListener('keydown',e=>{if(!active)return;if(e.code==='Escape'){e.preventDefault();if(!paused)Tukloo.ui.pause();else if($('modal').open&&['pause','journal','hint'].includes($('modal').dataset.kind))Tukloo.ui.resume();return;}if(e.code==='KeyM'){Tukloo.audio?.toggle();return;}if(paused)return;if(e.code==='KeyH'){e.preventDefault();Tukloo.ui.openHint();return;}if(map[e.code]){e.preventDefault();source(map[e.code],true,'key:'+e.code);}});
+  addEventListener('keyup',e=>{if(map[e.code])source(map[e.code],false,'key:'+e.code);});addEventListener('blur',()=>{release();if(active&&!paused)Tukloo.ui.pause();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&!paused)Tukloo.ui.pause();});
-  for(const b of document.querySelectorAll('[data-control]')){b.addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;b.setPointerCapture(e.pointerId);b.classList.add('pressed');control(b.dataset.control,true);});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>{b.classList.remove('pressed');control(b.dataset.control,false);});}
+  function source(k,on,id){let set=sources.get(k);if(!set){set=new Set();sources.set(k,set);}if(on?set.has(id):!set.has(id))return;on?set.add(id):set.delete(id);control(k,set.size>0);if(paused){release();return;}for(const b of document.querySelectorAll('[data-control="'+k+'"]'))b.classList.toggle('pressed',set.size>0);}
+  for(const b of document.querySelectorAll('[data-control]')){b.addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;try{b.setPointerCapture(e.pointerId);}catch{}source(b.dataset.control,true,'pointer:'+e.pointerId);},{passive:false});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>source(b.dataset.control,false,'pointer:'+e.pointerId));b.addEventListener('contextmenu',e=>e.preventDefault());}
+  function resizeRender(){const r=cv.getBoundingClientRect();renderScale=navigator.maxTouchPoints>0?Math.max(1,Math.min(2,r.width*(devicePixelRatio||1)/960)):2;const width=Math.round(960*renderScale),height=Math.round(540*renderScale);if(cv.width!==width||cv.height!==height){cv.width=width;cv.height=height;}}
   addEventListener('pagehide',save);addEventListener('tukloo-account-changing',()=>{if(active){save();Tukloo.ui.home();}});
   Tukloo.game={
-    start(id,resume=true){cancelAnimationFrame(raf);g=create(id,resume?Tukloo.progress.chapter(id).snapshot:null);active=true;paused=false;acc=0;release();$('game-screen').classList.toggle('has-echo-tools',!!g.w.director);document.querySelector('.keyboard-hint').textContent=g.w.director?'A D · MOVE   SPACE · JUMP   E · USE   Q · ECHO   L · LANTERN   J · JOURNAL   H · HINT':'A D / ← → · MOVE   SPACE · JUMP   E · INTERACT   H · HINT   ESC · PAUSE';saveClock=0;hudClock=1;$('game-title').textContent=g.chapter.title;$('game-chapter').textContent='CHAPTER '+g.chapter.roman+' / X';$('checkpoint-label').textContent=g.cp?'CHECKPOINT '+(g.cp+1)+' · CONTINUED':'THE JOURNEY BEGINS';Tukloo.audio?.setScene(id);$('game-score').textContent=score().toLocaleString();$('game-memories').textContent='✧ '+g.collected.length+' / 3';objective();if(g.w.director)Tukloo.woods.updateHUD(g);caption(g.chapter.summary,4);last=performance.now();raf=requestAnimationFrame(loop);if(!g.runId){const current=g;Tukloo.progress.beginRun(id).then(runId=>{if(current===g&&active&&!g.finished){g.runId=runId;save();}});}cv.focus();},
+    start(id,resume=true){cancelAnimationFrame(raf);Tukloo.painted.prepareChapter(Tukloo.chapters[id-1].biome);g=create(id,resume?Tukloo.progress.chapter(id).snapshot:null);Tukloo.presentation.init(g);if(g.w.shore||g.w.mill||g.w.factory||g.w.marsh||g.w.giant||g.w.works||g.w.riders||g.w.stars)Tukloo.advanced.reset(g);active=true;paused=false;acc=0;release();$('game-screen').classList.toggle('has-echo-tools',!!g.w.director);$('game-screen').classList.toggle('has-mill-tools',!!g.w.mill);$('game-screen').classList.toggle('has-factory-tools',!!g.w.factory);$('game-screen').classList.toggle('has-marsh-tools',!!g.w.marsh);$('game-screen').classList.toggle('has-giant-tools',!!g.w.giant);$('game-screen').classList.toggle('has-works-tools',!!g.w.works);$('game-screen').classList.toggle('has-riders-tools',!!g.w.riders);$('game-screen').classList.toggle('has-stars-tools',!!g.w.stars);$('game-screen').classList.toggle('has-shore-tools',!!g.w.shore);$('game-screen').classList.toggle('has-finale-tools',!!(g.w.finale||g.w.expedition));$('game-screen').classList.remove('giant-voyage');document.querySelector('[data-control=bat]').setAttribute('aria-label',g.w.stars?'Ask Iri to perch or follow':g.w.riders?'Parry a shot or counter a wrestling grab':g.w.giant?'Call Nim or ask him to perch':'Swing bat or return a rivet');document.querySelector('[data-control=lantern]').setAttribute('aria-label',g.w.stars?'Switch NORMAL or MOON gravity':g.w.riders?'Hold to brake, guard or calm a horse':g.w.works?'Toggle machine RUN or HOLD':g.w.giant?'Play GROW or REST on the leaf flute':g.w.marsh?'Switch amber or cyan filter':'Cover or uncover lantern');document.querySelector('[data-control=echo]').setAttribute('aria-label',g.w.stars?'Hold or release the orbital clock':'Record or release echo');document.querySelector('[data-control=style]').setAttribute('aria-label',g.w.riders?'Switch bicycle LOW or HIGH gear':'Switch drive or loft stroke');document.querySelector('[data-control=lantern]').title='L · '+document.querySelector('[data-control=lantern]').getAttribute('aria-label');$('adventure-status').classList.remove('mill-status');document.querySelector('.keyboard-hint').textContent=g.w.stars?'A D · MOVE   SPACE · JUMP   E · USE / DRAG   L · MOON   Q · CLOCK   F · IRI   H · HINT':g.w.riders?'A D · MOVE / STEER   SPACE · JUMP   E · MOUNT / USE   L · BRAKE   F · COUNTER   X · FIRE   V · GEAR   H · HINT':g.w.works?'A D · MOVE   SPACE · JUMP   E · USE / DRAG   L · RUN / HOLD   H · HINT':g.w.director?'A D · MOVE   SPACE · JUMP   E · USE   Q · ECHO   L · LANTERN   J · JOURNAL   H · HINT':g.w.giant?'A D · MOVE   SPACE · JUMP   E · USE / DRAG   L · GROW / REST   F · NIM   H · HINT':g.w.marsh?'A D · MOVE   SPACE · JUMP   E · USE / DRAG   L · FILTER   H · HINT':g.w.factory?'A D · MOVE   SPACE · JUMP   E · USE   F · BAT / PARRY   X · FIRE   V · STROKE   H · HINT':g.w.mill?'A D · MOVE   SPACE · JUMP   E · USE / HOLD   L · HOOD / SNEAK   H · HINT':'A D / ← → · MOVE   SPACE · JUMP   E · INTERACT   H · HINT   ESC · PAUSE';if(g.w.shore){for(const [key,label]of Object.entries({lantern:g.w.expedition?'Hood or uncover the lantern':g.w.finale?'Switch AMBER or CYAN light':'Isolate or energize the power bus',echo:g.w.expedition?'Hold or release wind machinery':g.w.finale?'Hold or release the lighthouse clock':'Reverse electrical polarity',bat:g.w.expedition?'Rescue, call or perch Pip; listen at the bells':'Call Mira’s carriage to the current relay'})){const button=document.querySelector('[data-control='+key+']');button.setAttribute('aria-label',label);button.title=label;}document.querySelector('.keyboard-hint').textContent=g.w.expedition?'A D · MOVE   SPACE · JUMP   E · USE / DRAG / SAIL   F · PIP   L · HOOD   Q · WIND BRAKE   H · HINT':g.w.finale?'A D · MOVE   SPACE · JUMP   E · USE / DRAG   F · MIRA   L · COLOUR   Q · CLOCK   H · HINT':'A D · MOVE   SPACE · JUMP   E · USE / DRAG   L · POWER   Q · POLARITY   H · HINT';}if(g.w.stars)Tukloo.starsScenery.updateView();saveClock=0;hudClock=1;$('game-title').textContent=g.chapter.title;$('game-chapter').textContent='CHAPTER '+g.chapter.roman+' / X';$('checkpoint-label').textContent=g.cp?'CHECKPOINT '+(g.cp+1)+' · CONTINUED':'THE JOURNEY BEGINS';Tukloo.audio?.setScene(id);$('game-score').textContent=score().toLocaleString();$('game-memories').textContent='✧ '+g.collected.length+' / 3';objective();if(g.w.director)Tukloo.woods.updateHUD(g);caption(g.chapter.summary,4);last=performance.now();raf=requestAnimationFrame(loop);if(!g.runId){const current=g;Tukloo.progress.beginRun(id).then(runId=>{if(current===g&&active&&!g.finished){g.runId=runId;save();}});}Tukloo.device?.layout();resizeRender();cv.focus();},
     retry(){if(active){paused=false;release();die();last=performance.now();cv.focus();}},
     pause(){if(active){paused=true;release();save();}},resume(){if(active){paused=false;last=performance.now();cv.focus();}},stop(){if(active&&!paused)save();active=false;paused=false;cancelAnimationFrame(raf);release();},save,
-    get active(){return active;},get paused(){return paused;},get current(){return g;},world,update,draw,snapshot
+    releaseControls:release,resizeRender,get active(){return active;},get paused(){return paused;},get current(){return g;},world,update,draw,snapshot
   };
 })();

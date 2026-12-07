@@ -191,8 +191,8 @@
   }
   function updateHUD(g){const w=g.w,f=w.flags,e=w.echo,el=document.getElementById('adventure-status');if(!el)return;
     const seals=[f.sun?'☀':'○',f.moon?'☽':'○',f.star?'✧':'○'].join('  ');
-    const echo=e.mode==='recording'?'● RECORDING '+e.elapsed.toFixed(1)+' / 6s':e.mode==='playing'?'ECHO '+Math.ceil(18-e.age)+'s':f.sun?'Q · ECHO READY':'ECHO DORMANT';
-    const status=seals+'  ·  '+routes[f.route||0]+'  ·  '+echo+'  ·  '+(f.lanternOff?'LANTERN COVERED':'LANTERN LIT');if(el.textContent!==status)el.textContent=status;
+    const echo=e.mode==='recording'?'REC '+e.elapsed.toFixed(1)+'/6s':e.mode==='playing'?'REPLAY '+Math.ceil(18-e.age)+'s':f.sun?'Q · READY':'Q · LOCKED';
+    const status=seals+' · '+routes[f.route||0]+'\n'+echo+' · '+(f.lanternOff?'L · COVERED':'L · LIT');if(el.textContent!==status)el.textContent=status;
     if(el.dataset.recording!==String(e.mode==='recording'))el.dataset.recording=String(e.mode==='recording');
     const eb=document.querySelector('[data-control="echo"]');if(eb){eb.classList.toggle('recording',e.mode==='recording');const label=e.mode==='recording'?'Release echo':'Record echo';if(eb.getAttribute('aria-label')!==label)eb.setAttribute('aria-label',label);}
   }
@@ -210,7 +210,7 @@
       else if(d.id==='return'||d.id==='cryptReturn'){c.strokeStyle='#97b8ad';c.lineWidth=2;c.beginPath();c.moveTo(-13,-2);c.lineTo(13,-2);c.moveTo(0,-2);c.lineTo(-12,-34);c.stroke();c.fillStyle='#cabd8f';c.beginPath();c.arc(-12,-34,4,0,Math.PI*2);c.fill();c.font='8px Georgia';c.fillText('↶',0,-48);}
       else if(d.id==='loom'){c.strokeStyle='#a7a27b';c.lineWidth=3;c.strokeRect(-29,-70,58,70);for(let i=0;i<3;i++){c.fillStyle=[f.pulsePad,f.shadowPad,p.lit&&near(p,d)][i]?'#e5d09b':'#334747';c.beginPath();c.arc(-17+i*17,-53,5,0,Math.PI*2);c.fill();}c.strokeStyle=w.loomReady?'#f1d391':'#84998e';c.lineWidth=2;c.beginPath();c.arc(0,-24,15,0,Math.PI*2);c.moveTo(0,-39);c.lineTo(0,-9);c.moveTo(-15,-24);c.lineTo(15,-24);c.stroke();}
       else{c.fillStyle='#4b554a';c.fillRect(-19,-30,38,30);c.strokeStyle='#c5bd8b99';c.lineWidth=1;for(let y=-25;y<-5;y+=6){c.beginPath();c.moveTo(-13,y);c.lineTo(12,y-1);c.stroke();}if(d.id==='rings'){c.fillStyle='#d3c99a';c.font='13px Georgia';c.fillText('☽ ◇ ☽',0,-42);}}
-      if(near(p,d)){c.fillStyle='#d4d4b799';c.font='italic 10px Georgia';c.fillText(d.name,0,-97);}c.restore();
+      c.restore();
     }
     // Balance cables, weights and needle expose the exact load, including echoes.
     const mx=1087,my=396;c.strokeStyle='#b1b89588';c.lineWidth=1;c.beginPath();c.moveTo(1025,510);c.lineTo(1025,my);c.lineTo(1150,my);c.lineTo(1150,510);c.stroke();c.fillStyle='#c1c7a4';c.font='11px Georgia';c.fillText(String(w.leftLoad||0),1025,491);c.fillText(String(w.rightLoad||0),1150,491);c.fillStyle=balanced(w.leftLoad,w.rightLoad)?'#e7ce91':'#718b84';c.fillText('⚖  III : III',mx,my-8);
