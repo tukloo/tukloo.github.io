@@ -63,3 +63,32 @@ The three safe checkpoints mark the hub, the watcher passage and the loom. Death
 `npm run test:echo` checks the real engine with key input, including lift boarding, lantern gating, coupled-ring motion, exact weight, sampled recordings, bridge crossing, a complete moving-echo finale, incomplete-goal rejection, the upper-route bypass, save restoration and safe checkpoints. The small ring graph is exhaustively enumerated. Tests position the player or objects at some section fixtures to isolate conditions; this is not a claim that a human blind playthrough has been completed.
 
 The broader suites cover the remaining chapters, the mill’s waterwheel, sound output, fullscreen, device aspect ratios and touch controls. Human blind playtests are still the right way to assess whether the intended discoveries feel satisfying and to tune hint pacing. Automated checks establish mechanics and solvability, not a guarantee of how difficult every player will find the stage.
+
+
+## Chapter 2: ten trials in the deep mill
+
+This revision follows the user’s request for a smaller creature, stronger art, a longer route and more difficult tasks than Chapter 1. The mechanics and artwork remain original. These sources inform principles; no commercial level, asset, enemy or puzzle is reproduced.
+
+### Research reviewed
+
+- [Jeppe Carlsen / Playdead: Limbo — Balancing Fun and Frustration in Puzzle Design, GDC 2011](https://www.gdcvault.com/play/1013665/Limbo-Balancing-Fun-and-Frustration). The published session description identifies accessibility, difficulty, learning through failure and enjoyment as its topics. The session description was reviewed; this is not a claim to have watched or transcribed the full talk. Applied here through visible hazard tells, restartable mechanisms and safe bank checkpoints.
+- [Thomas Grip / Frictional Games: Puzzles in horror games, Part 5](https://frictionalgames.com/2009-09-puzzles-in-horror-games-part-5/). Grip weighs enjoyment, cleverness and consistency with the fictional world, and distinguishes knowing a solution from discovering it. Applied through physical weights, water, machinery and speaking tubes that belong in the mill; quiet deduction alternates with traversal under pressure. The automated solution proves feasibility, not the subjective difficulty for a first-time player.
+- [Thomas Grip / Frictional Games: The Illusion of an Analog World](https://frictionalgames.com/2017-07-the-illusion-of-an-analog-world/). Grip discusses how consistent verbs and a coherent mental model let players infer plans without every choice being presented as a menu. Applied through the same movement, grab, use and lantern controls across the chapter. Player-controlled lures alter creature destinations, rather than triggering a scripted win.
+- [Playdead’s INSIDE page and official press materials](https://playdead.com/inside/), [press assets index](https://playdead.com/press/). Reviewed as first-party visual references for restrained atmosphere, scale and environmental depth. Tukloo uses its own generated environment, character, scarf and small creature art.
+
+### Dependency and pacing plan
+
+| Trial | Required reasoning or execution | Failure / recovery |
+|---|---|---|
+| Listening hall | Move the creature with sound; remain hooded and still in a ward while it passes. | Threat resets at entrance; visual sound rings work muted. |
+| Pressure choir | Two valves affect one pressure; stabilize 43–47 and use the isolation latch. | Wrong settings never open the lock; valves remain adjustable. |
+| Drowned wheel | Use full speed for the pier, board a rising paddle, leave from the upper right. | Safe bank before the wheel. |
+| Cage | An iron-loaded trap must contain the lured creature before the winch can hoist it. | Empty cage and unarmed bait attempts fail visibly. |
+| Reservoir | Sink iron to drain water, descend for Mira’s cog, leave wood on a separate brake, ride the lift. | Drain latches; both object positions save. |
+| Archive | Route one current to the lift, then clocks, then exit. Coupled three-state clocks retain positions. | Both floor and loft have a distributor; all 27 clock states have an adaptive solution. |
+| Counter-tide | Time three narrow moving decks against their next heights. | Rafts remain usable after a missed jump. |
+| Furnace ratchet | Store spring energy, traverse broken decks, latch the far mechanism before the spring expires. | Spring can be rewound; final latch persists. |
+| Nursery return | Lure both small creatures west; retrieve the key; lure them east; return to the boiler. | Blue wards protect a still hooded player; retrieved key persists after a retry. |
+| Last breath | Commit to a changed nursery and rising staircase while water and a hunter follow. | Boiler is re-armed after retry; high landing is safe. |
+
+The chapter spans 12,400 units, over three times Chapter 1’s 3,900. Its known keyboard solution traverses every mechanism and the return trip. There is no forced wait inserted solely to inflate duration. The exact route and assertions are emitted to `output/chapter-2-route-proof.json`; collision, save and visual checks run separately. Three hint levels remain opt-in.

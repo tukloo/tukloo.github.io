@@ -1,32 +1,50 @@
-# Gyarah Rupaye (ग्यारह रुपये)
+# Tukloo — The Light We Keep
 
-A browser adventure game about a 90s Indian gully, told in two chapters.
+A ten-chapter browser adventure with physics puzzles, original painted environments, character selection, hints, sound, and keyboard and touch controls.
 
-- **Chapter 1, Gyarah Rupaye:** collect ₹11 from every friend before dark, so the whole gang can play the big match.
-- **Chapter 2, Aakhri Gend (The Last Ball):** you hit the six off the last ball, so you have to bring it back before the storm. This chapter uses real physics: levers, inertia, pendulums, floating and sinking, wind and friction, and the flight of the ball.
+## Run locally
 
-## How to play
+```sh
+git clone https://github.com/tukloo/tukloo.github.io.git
+cd tukloo.github.io
+python3 scripts/serve.py
+```
 
-Open `index.html` and pick a chapter.
+Open http://localhost:4173. There is no build step. Python 3 is required for the preview server. The game itself uses HTML, CSS, JavaScript and Canvas.
 
-- **Keyboard:** arrow keys or A and D to move, Space to jump and climb, Esc to pause, M to mute.
-- **Phone:** play sideways and use the buttons on the screen.
+## Play
 
-Your progress is saved in your browser, so you can continue later.
+Choose a character and a chapter. The chapter briefing explains the controls for its puzzles. Move with A/D or the arrow keys, jump with Space, and use the on-screen touch controls on phones and tablets. Pause to read the complete objective or open hints. Chapter entry requests fullscreen where supported; the game stage uses a 16:9 aspect ratio.
 
-## Files
+Progress and scores are saved on the current browser. Google sign-in, cloud saves and global top-five rankings require a Firebase project, public web configuration in `firebase-config.js`, and deployment of the included Firebase functions and rules. Firebase is currently unconfigured; local play works without it.
 
-| File | What it is |
-| --- | --- |
-| `index.html` | The chapter menu |
-| `chapter-1.html` | Chapter 1 |
-| `chapter-2.html` | Chapter 2 |
+## Repository
 
-There is no build step. The graphics and sound are made in code. Only the fonts load from Google Fonts.
+- `index.html`, `chapter-*.html`: entry points and chapter links.
+- `js/`, `css/`: complete editable game source.
+- `assets/`: original PNG artwork, the existing WebP versions, SVG and audio files. Original assets are included unchanged.
+- `scripts/`, `tests/`: preview server, route checks and development tests.
+- `functions/`, `firestore.rules`, `firebase.json`: optional Firebase backend.
+- Design documents describe the chapters and story.
 
-## Put it online with GitHub Pages
+Generated test captures, video renders and local backup folders are omitted. No game code or artwork is bundled, resized or optimized for this checkout.
 
-1. Create a new **public** repository on GitHub.
-2. On the new repository's page, choose **uploading an existing file**, drag in all the files from this folder, and press **Commit changes**.
-3. Go to **Settings → Pages**. Under "Build and deployment", choose **Deploy from a branch**, pick **main** and **/ (root)**, and press **Save**.
-4. After a minute or two, the game is live at `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/`.
+## Development checks
+
+For the dependency-free scoring check:
+
+```sh
+node tests/scoring.cjs
+```
+
+Gameplay and browser checks need Node.js, `npm install`, Google Chrome, and the preview server running on port 4173. Run `npm run test:gameplay` to check gameplay. The named checks are listed in `package.json`; for example `npm run test:minimal-hud` and `npm run test:characters`.
+
+## Publish to GitHub Pages
+
+After making changes, commit them and push to the repository with your GitHub account:
+
+```sh
+git push origin main
+```
+
+In the repository's Settings → Pages, select deployment from the `main` branch and `/ (root)`. The root includes `.nojekyll` and `index.html`. The intended site address is https://tukloo.github.io/.
