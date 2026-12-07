@@ -15,3 +15,95 @@
 /* Hints remain one tap away on keyboard and touch, with an explicit solution step. */
 #game-hint{margin-left:auto;width:auto;min-width:66px;padding:0 12px;border-color:#d6bd8066;color:#ead5a9;display:inline-flex;gap:7px;align-items:center;justify-content:center;font-size:11px;font-weight:700;white-space:nowrap}#game-hint span{font:17px Georgia,serif}#game-hint:hover{background:#d6bd8026}.has-echo-tools #game-journal,.game-sound{margin-left:0}#hint-copy{min-height:5.5em}#hint-level{color:#e0c690}
 @media(max-width:720px){#game-hint{min-width:51px;padding:0 7px;font-size:9px;gap:4px}#game-hint span{font-size:13px}}
+
+.has-mill-tools [data-control="lantern"]{display:inline-grid!important;place-items:center}.has-mill-tools .adventure-status{display:block;color:#bfdbd8;border-color:#88bfc944}.has-mill-tools .game-top h2{font-size:clamp(14px,2vw,27px)}
+
+
+
+/* A reserved, screen-anchored reading layout. No position depends on player
+   height, active machinery, message length, recording mode, or chapter. */
+#game-viewport{container-type:inline-size}
+.mission-panel{position:absolute;z-index:2;top:17%;right:3%;width:clamp(140px,34%,440px);padding:clamp(6px,1cqw,14px);display:grid;grid-template-rows:clamp(17px,2cqw,24px) clamp(24px,3.4cqw,42px) clamp(22px,2.6cqw,32px) clamp(22px,3cqw,34px);gap:clamp(3px,.5cqw,7px);border:1px solid #c0cbb32b;border-top-color:#e5c78b66;border-radius:4px;background:linear-gradient(125deg,#07131bdc,#0b1b22b8);box-shadow:0 6px 28px #02070c30;pointer-events:none}
+.chapter-progress-heading{min-width:0;color:#d8c491;font:600 clamp(7px,.68cqw,10px)/1.2 var(--sans);letter-spacing:.75px;white-space:nowrap}
+#chapter-progress-meter{height:2px;background:#a8b9ae24;margin-top:5px;overflow:hidden}#chapter-progress-fill{height:100%;display:block;background:#e1c692;width:0}
+.mission-panel #game-objective,.mission-panel #adventure-status,.mission-panel #game-prompt{position:static;inset:auto;transform:none;margin:0;padding:0;min-width:0;max-width:none;width:100%;height:100%;box-sizing:border-box;border:0;border-radius:0;background:none;overflow:hidden;word-break:normal;overflow-wrap:break-word;text-shadow:0 1px 3px #0008}
+.mission-panel #game-objective{font:500 clamp(8px,.9cqw,13px)/1.35 var(--sans);color:#e4e8d7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mission-panel #adventure-status{display:block!important;font:600 clamp(7px,.68cqw,10px)/1.4 var(--sans);letter-spacing:.3px;color:#b5cfcb}
+.mission-panel #adventure-status[data-recording="true"]{color:#f3c984}
+.mission-panel #game-prompt{font:600 clamp(8px,.8cqw,12px)/1.35 var(--sans);color:#f0d8a9;text-align:left;border-top:1px solid #d6c49c26;padding-top:4px}
+.mission-panel #game-prompt.hidden{display:block!important;visibility:hidden}
+#game-viewport #story-caption{position:absolute;z-index:3;left:16%;right:16%;bottom:2.8%;top:auto;width:68%;height:8.3%;margin:0;padding:0 10px;box-sizing:border-box;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;font:italic clamp(8px,1.5cqw,16px)/1.25 var(--serif);color:#eee6cb;text-align:center;background:linear-gradient(90deg,#07111900,#071119dc 14%,#071119dc 86%,#07111900);text-shadow:0 1px 5px #000;pointer-events:none}
+#game-viewport #story-caption.hidden{display:flex!important;visibility:hidden}
+#game-viewport.has-caption .game-bottom{opacity:0}
+@media(pointer:coarse){#game-viewport #touch-controls{bottom:12%}#game-viewport .game-bottom{display:none}#game-viewport #story-caption{left:10%;right:10%;width:80%;bottom:.8%;height:9%}.mission-panel{background:linear-gradient(125deg,#07131bed,#0b1b22ce)}}
+@media(max-width:720px){.mission-panel{right:3%;top:18%;padding:6px;gap:3px}.chapter-progress-heading{letter-spacing:.1px}.mission-panel #adventure-status{letter-spacing:0}}
+
+#game-viewport #story-caption{padding-top:clamp(2px,.25cqw,4px)}.mission-panel #adventure-status{white-space:pre-line}
+@media(pointer:coarse){#game-viewport #touch-controls{bottom:17%}#game-viewport #story-caption{height:14.5%}}
+
+.recent-messages{margin:14px 0;border-top:1px solid #b5c2aa26;padding-top:12px;color:#c5d1bc;font-size:12px;line-height:1.6}.recent-messages summary{cursor:pointer;color:#e0c895}.recent-messages ol{padding-left:18px;max-height:20vh;overflow:auto;margin:10px 0}.recent-messages li{margin:8px 0;padding-left:4px}
+@media(max-width:720px){#game-viewport #story-caption{left:10%;right:10%;width:80%;height:14.5%;bottom:.8%}}
+
+.factory-tool{display:none!important}.has-factory-tools .factory-tool{display:inline-grid!important;place-items:center}.has-factory-tools .adventure-status{display:block}.has-factory-tools .game-top h2{font-size:clamp(14px,2vw,27px)}
+.audio-mix{min-width:0;border:1px solid #aec7c32b;border-radius:8px;padding:12px 15px;margin:18px 0;color:#bccbc2}.audio-mix legend{padding:0 7px;font-size:14px}.audio-mix label{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,1fr) 34px;align-items:center;gap:8px;margin:8px 0;font-size:14px;line-height:1.5}.audio-mix input{min-width:0;width:100%;accent-color:#d5b986}.audio-mix output{text-align:right;font-size:12px;color:#dfc799}
+@media(pointer:coarse){.has-factory-tools #touch-controls>div{gap:5px}.has-factory-tools #touch-controls button{width:clamp(27px,5.7vw,46px);height:clamp(27px,5.7vw,46px);font-size:clamp(11px,1.7vw,18px)}}
+
+.has-marsh-tools [data-control=lantern]{display:inline-grid!important;place-items:center}.has-marsh-tools #adventure-status{display:block}.has-marsh-tools .game-top h2{font-size:clamp(14px,2vw,27px)}
+
+.has-giant-tools [data-control=lantern],.has-giant-tools [data-control=bat]{display:inline-grid!important;place-items:center}.has-giant-tools #adventure-status{display:block}.has-giant-tools .game-top h2{font-size:clamp(14px,2vw,27px)}
+
+.has-giant-tools.giant-voyage .game-top>div:not(.game-stats){visibility:hidden}
+
+#game-viewport .mission-panel{background:linear-gradient(125deg,#06111bf5,#091d26ee)}
+
+.has-works-tools [data-control=lantern]{display:inline-grid!important;place-items:center}.has-works-tools .game-top h2{font-size:clamp(14px,2vw,27px)}
+
+.has-riders-tools [data-control=lantern],.has-riders-tools [data-control=bat],.has-riders-tools [data-control=shoot],.has-riders-tools [data-control=style]{display:inline-grid!important;place-items:center}.has-riders-tools .game-top h2{font-size:clamp(14px,2vw,27px)}
+
+@media(pointer:coarse){.has-riders-tools #touch-controls>div{gap:5px}.has-riders-tools #touch-controls button{width:clamp(27px,5.7vw,46px);height:clamp(27px,5.7vw,46px);font-size:clamp(11px,1.7vw,18px)}}
+
+.has-stars-tools [data-control=lantern],.has-stars-tools [data-control=echo],.has-stars-tools [data-control=bat]{display:inline-grid!important;place-items:center}.has-stars-tools .game-top h2{font-size:clamp(14px,2vw,27px)}
+@media(pointer:coarse){.has-stars-tools #touch-controls>div{gap:5px}.has-stars-tools #touch-controls button{width:clamp(27px,5.7vw,46px);height:clamp(27px,5.7vw,46px);font-size:clamp(11px,1.7vw,18px)}}
+/* Capability-based controls also work with an iPad trackpad as primary pointer. */
+#touch-header,#touch-reading,#touch-state,#device-brief{display:none}
+.touch-device #touch-controls{display:flex;bottom:max(3%,env(safe-area-inset-bottom));left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right))}
+.touch-device #touch-controls>div{gap:7px}.touch-device #touch-controls button{width:clamp(44px,6vw,58px);height:clamp(44px,6vw,58px);font-size:18px;-webkit-touch-callout:none;touch-action:none}
+.touch-device .mission-panel{display:none}.touch-device #device-brief{display:inline-block;pointer-events:auto;min-width:40px}.touch-device #touch-state{display:block;position:absolute;top:17%;left:3%;width:26%;height:20%;overflow:hidden;white-space:pre-line;font:600 clamp(10px,1.3vw,12px)/1.35 var(--sans);color:#d2dfcc;background:#081825c9;padding:6px;border-radius:4px;pointer-events:none}
+.touch-device #story-caption{left:22%;width:39%;bottom:2%;height:12%;font-size:clamp(11px,1.5vw,14px);padding:3px}.touch-device .game-bottom{display:none}
+#game-screen.touch-portrait{display:grid;grid-template-rows:auto auto minmax(100px,1fr) auto;align-content:start;height:100dvh;padding-top:env(safe-area-inset-top)}
+.touch-portrait #touch-header{display:block;grid-row:1}.touch-portrait .game-top{position:static;padding:8px 12px;height:64px;gap:8px;box-sizing:border-box}.touch-portrait .game-top>div:not(.game-stats){min-width:0;flex:1}.touch-portrait .game-top h2{font-size:17px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.touch-portrait .game-top .glass-button{height:44px;min-width:44px}.touch-portrait #game-sound,.touch-portrait #game-journal,.touch-portrait #device-brief{display:none!important}.touch-portrait .game-stats{min-width:45px;font-size:17px}.touch-portrait .game-stats small{display:none}.touch-portrait .game-stats>span:last-child{font-size:10px}
+.touch-portrait #game-viewport{grid-row:2;position:relative;inset:auto;transform:none;margin:0 auto;width:100%;height:auto;aspect-ratio:16/9;max-height:none;flex:none}
+.touch-portrait #touch-reading{display:grid;grid-row:3;grid-template-rows:150px 100px;overflow:auto;min-height:0;padding:10px 14px;background:linear-gradient(#0b202d,#091620);box-sizing:border-box}.touch-portrait #touch-reading .mission-panel{display:grid;position:static;width:auto;max-width:none;padding:10px;grid-template-rows:20px 44px 36px 30px;gap:2px}.touch-portrait .mission-panel #game-objective{font-size:14px;line-height:1.35}.touch-portrait .mission-panel #adventure-status,.touch-portrait .mission-panel #game-prompt{font-size:12px;line-height:1.35}.touch-portrait .chapter-progress-heading{font-size:10px}
+.touch-portrait #story-caption{position:static!important;inset:auto;transform:none;width:100%;height:90px!important;min-height:90px;padding:10px 0;box-sizing:border-box;font-size:15px;text-align:left;background:none}.touch-portrait #touch-state{display:none}
+.touch-portrait #touch-controls{grid-row:4;position:relative;inset:auto;padding:10px 12px max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:120px 1fr;align-items:center;gap:12px;min-height:110px;background:#0a1923;box-sizing:border-box}.touch-portrait #touch-controls>div:first-child{display:flex;gap:8px}.touch-portrait #touch-controls>div:first-child button{width:56px;height:56px}.touch-portrait #touch-controls>div:last-child{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:7px}.touch-portrait #touch-controls button{width:100%;height:44px;font-size:18px}.touch-portrait #fullscreen{bottom:3px;right:3px;opacity:.75}
+.has-shore-tools [data-control=lantern],.has-shore-tools [data-control=echo],.has-finale-tools [data-control=bat]{display:flex}
+.has-shore-tools [data-control=lantern],.has-shore-tools [data-control=echo],.has-finale-tools [data-control=bat]{display:inline-grid!important;place-items:center}
+/* Keep thumb controls below the walkable floor, not across the character. */
+.touch-device:not(.touch-portrait) #game-viewport #touch-controls{bottom:max(1%,env(safe-area-inset-bottom));left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right))}
+.touch-device:not(.touch-portrait) #game-viewport #story-caption{left:31%;right:auto;width:43%;top:19%;bottom:auto;height:18%;font-size:clamp(11px,1.35vw,15px);text-align:left;padding:6px 8px;background:#081823c9;border-left:1px solid #a9b7a455}
+#game-screen.touch-portrait{align-items:stretch;justify-items:stretch}.touch-portrait #touch-reading{align-self:stretch;height:100%}.touch-portrait #game-viewport{align-self:start}
+.touch-portrait #touch-reading{grid-template-rows:200px 120px}.touch-portrait #touch-reading .mission-panel{grid-template-rows:20px 64px 48px 40px}.touch-portrait #story-caption{height:120px!important;min-height:120px}
+.touch-device:not(.touch-portrait) .game-top{left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right))}
+.touch-device .game-top .glass-button{min-width:44px;min-height:44px}.touch-device #fullscreen{width:44px;height:44px;font-size:23px}.touch-device:not(.touch-portrait) .game-top{gap:8px}.touch-device:not(.touch-portrait) .game-top>div:not(.game-stats){min-width:0;flex:1}.touch-device:not(.touch-portrait) .game-top h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.touch-device #device-brief{width:44px;min-width:44px}
+.touch-device .fullscreen-button{position:static;flex-shrink:0;align-self:center;opacity:1}.touch-device #touch-state{height:76px;max-height:20%;box-sizing:border-box}
+.pause-state{white-space:pre-line;font:600 13px/1.6 var(--sans);color:#c4d9d4;border-left:2px solid #a8b995;padding:8px 12px;background:#17303b66}
+/* Long chapter names must never widen the portrait grid past the device. */
+#game-screen.touch-portrait{grid-template-columns:minmax(0,1fr)}.touch-portrait #touch-header,.touch-portrait #touch-reading,.touch-portrait #touch-controls{width:100%;min-width:0;max-width:100vw;box-sizing:border-box}
+/* The two travellers share a world and keep their own silhouette. */
+.character-section{margin:32px 6% 12px;padding:28px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,540px);align-items:center;gap:36px;border-top:1px solid #9db5a12b}.character-section h2{font:36px var(--serif);color:#eee5cf;margin:12px 0}.character-section>div>p{font-size:12px;color:#a9bcb3}.character-picker{border:0;padding:0;margin:20px 0 8px;width:100%;min-width:0;min-inline-size:0}.character-picker legend{font:600 12px var(--sans);letter-spacing:.6px;color:#dfd2ad;margin-bottom:12px}.character-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.character-option{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #75958e66;border-radius:10px;background:#10242d;cursor:pointer;color:#cad9cb;transition:border-color .2s,background .2s}.character-option input{position:absolute;left:14px;top:14px;z-index:2;width:18px;height:18px;margin:0;accent-color:#d4bc83}.character-option:has(input:checked){border-color:#dfc690;background:#203b41;box-shadow:0 0 0 1px #dfc69055}.character-option:has(input:focus-visible){outline:3px solid #dfc690;outline-offset:3px}.character-portrait{height:155px;display:block;background:#10232c}.character-portrait canvas{display:block;width:100%;height:100%;object-fit:contain}.character-copy{display:grid;gap:5px;padding:11px 14px 14px;min-width:0}.character-copy strong{font:600 15px var(--sans);color:#eee7d4}.character-copy small{font:10px/1.5 var(--sans);color:#a9c0b9;min-height:30px}.character-selected{position:absolute;right:12px;top:12px;display:none;width:24px;height:24px;border-radius:50%;background:#dbc48c;color:#142a32;text-align:center;line-height:24px}.character-option:has(input:checked) .character-selected{display:block}.character-note{font:10px/1.5 var(--sans);color:#a8bdb4;margin:10px 0 0}.character-picker--compact .character-portrait{height:95px}.character-picker--compact .character-copy{padding:8px 11px}.character-picker--compact .character-copy strong{font-size:13px}.character-picker--compact .character-copy small{font-size:9px;min-height:27px}.character-picker--compact .character-note{font-size:10px}#home-character-picker{min-width:0}
+@media(max-width:720px){.character-section{margin:20px 7% 8px;grid-template-columns:minmax(0,1fr);gap:5px;padding:20px 0}.character-section h2{font-size:29px}.character-picker{margin-top:12px}.character-portrait{height:140px}.character-options{gap:9px}.character-copy{padding:10px}.character-copy strong{font-size:13px}.character-copy small{font-size:9px}.character-picker--compact .character-portrait{height:88px}}
+/* Minimal play HUD: transparent, fixed and aligned to the left edge. */
+#game-screen .mission-panel{left:3%;right:auto;top:17%;width:clamp(160px,28%,330px);padding:0;gap:5px;grid-template-rows:42px 34px;border:0;border-radius:0;background:transparent;box-shadow:none}
+#game-screen .mission-panel>.chapter-progress-heading,#game-screen .mission-panel>#game-objective,#game-screen .mission-panel>#adventure-status,#game-screen .mission-panel>#game-prompt{display:none!important}
+#hud-objective,#hud-action{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:left;white-space:normal;overflow-wrap:break-word;text-shadow:0 1px 4px #000,0 0 8px #0009}
+#hud-objective{font:500 clamp(11px,1.15cqw,15px)/1.4 var(--sans);color:#f0eedb}#hud-action{font:500 clamp(10px,.95cqw,12px)/1.4 var(--sans);color:#e5cca0}
+#game-screen #touch-state,#game-screen .game-stats,#game-screen .game-bottom{display:none!important}
+#game-screen #game-viewport #story-caption{left:3%;right:auto;top:33%;bottom:auto;width:clamp(160px,28%,330px);height:52px;min-height:0;margin:0;padding:0;justify-content:flex-start;align-items:flex-start;text-align:left;background:transparent;border:0;box-shadow:none;font:italic clamp(11px,1.05cqw,14px)/1.45 var(--serif);text-shadow:0 1px 4px #000,0 0 8px #0009}
+#game-screen .game-top>div:not(.game-stats){min-width:0;flex:1}#game-screen .game-top h2{font-size:clamp(14px,2cqw,22px)}
+#game-screen.touch-device .mission-panel{display:grid}
+#game-screen.touch-portrait #touch-reading{grid-template-rows:88px 52px;background:transparent;padding:10px 14px;align-content:start}
+#game-screen.touch-portrait #touch-reading .mission-panel{position:static;width:100%;max-width:330px;padding:0;grid-template-rows:42px 34px;gap:5px;background:transparent;border:0;box-shadow:none}
+#game-screen.touch-portrait #story-caption{height:52px!important;min-height:52px;width:100%;max-width:330px;padding:0;font-size:13px;text-align:left;background:transparent;border:0}
+#game-screen.touch-portrait #hud-objective{font-size:14px}#game-screen.touch-portrait #hud-action{font-size:12px}
+#game-screen #game-viewport #story-caption{top:calc(17% + 86px)}
